@@ -26,6 +26,11 @@ Six technologies are deferred from v1: one-line "why not now" + one revisit trig
 - **Adopt one now** — rejected: scope creep at unproven v1 scale.
 - **No record of the deferral** — rejected: the decision gets re-litigated forever.
 
+## Consequences
+
+- **Positive:** v1 scope stays small; each deferral has an owner-free revisit trigger.
+- **Negative:** every trigger reopens a decision later; the index must be kept in sync with new ADRs.
+
 **This is the wrong call when:** any trigger above fires — at that point split into a per-technology ADR.
 
 ## Implementation state

@@ -15,7 +15,6 @@ Polyglot learning goal: a Python service consuming domain events → writing agg
 Python consumer (FastAPI if queryable, plain script if not) reads events from 0013's transport and writes to aggregate tables for downstream BI queries.
 
 ## Alternatives considered
-
 - **Go worker** — loses the polyglot lesson (two languages: Go + Python).
 - **In-DB views only** — no second-language practice, no decoupled processing.
 
@@ -25,10 +24,6 @@ Python consumer (FastAPI if queryable, plain script if not) reads events from 00
 - **Negative:** Second codebase/CI/deployable; event contract maintenance between services.
 
 **This is the wrong call when:** SQL aggregates + MVs satisfy the analytics need; in that case withdraw this ADR and drop Step G.
-
-## Implementation state
-
-N/A — proposed. Implementation will bind to M4–M7 event publication and M8 event consumer.
 
 ## Related ADRs
 

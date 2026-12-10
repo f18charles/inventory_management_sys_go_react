@@ -13,7 +13,7 @@ Milestones and issues below define the planned delivery order. Every branch, com
   ```
   <type>/<issue-number>-<short-slug>
   ```
-  Example: `feat/3-jwt-authentication`, `fix/7-prevent-negative-stock`, `test/12-sale-service-tests`.
+  Example: `feat/27-category-crud`, `fix/7-product-sku-uniqueness`, `test/28-product-service-tests`.
 - `<type>` matches the commit type table in §2.
 - Keep each branch strictly scoped to its assigned issue. If extra scope is discovered, open a new issue and branch separately.
 
@@ -40,7 +40,7 @@ Follow Conventional Commits with an explicit issue reference:
 ### Commit Rules
 - One logical change per commit.
 - Use the imperative mood in the summary ("add user repository", not "added user repository").
-- Include the issue number in every commit: `feat(auth): add password hashing utility (#3)`.
+- Include the issue number in every commit: `feat(category): add category repository (#27)`.
 - Use the commit body to explain the architectural rationale for non-obvious choices.
 
 ---
@@ -76,68 +76,71 @@ Use `Closes #<N>` for feature PRs and `Fixes #<N>` for bug fix PRs.
 
 ---
 
-## 5. Project Milestones & Issue Breakdown
+## 5. Project Milestones & Issues
 
-### Milestone 1: Database Foundation & Schema Setup (Completed)
-- **Issue #1**: Set up PostgreSQL connection, GORM configuration, and golang-migrate pipeline.
-- **Issue #2**: Create migrations for users, categories, suppliers, customers, products, inventory, purchases, purchase_items, sales, and sale_items with foreign keys and check constraints.
+Git is the source of truth. GitHub milestones (M0–M11) and the Projects kanban board are views of it, mirrored per §6 and `docs/Roadmap.md`.
 
-### Milestone 2: Backend Architecture & Core Middleware (Completed)
-- **Issue #3**: Initialize Gin router and `/api/v1` route groups with config loading.
-- **Issue #4**: Implement standard response envelope helpers (`internal/utils/response`) and error handling middleware.
-- **Issue #5**: Configure structured logging (`zerolog`), request ID tracking, and panic recovery middleware.
+### Milestone ↔ issue mapping (real GitHub numbers)
 
-### Milestone 3: Authentication & User Management (Current / Phase 3)
-- **Issue #6**: Implement user repository with CRUD operations and unit tests.
-- **Issue #7**: Build password hashing (`bcrypt`) and JWT token utilities (`jwt/v5`).
-- **Issue #8**: Implement `AuthService` (login, credentials verification) and `UserService` (user creation, role updates).
-- **Issue #9**: Build `JWTAuthMiddleware` and `RequireRole` authorization middleware.
-- **Issue #10**: Implement `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, and `/api/v1/users` endpoints with handler tests.
+| Milestone | GitHub issues |
+|---|---|
+| M0: ADRs & Active GitHub Project | S1 #8 · S2 #9 · S3 #10 · ADR-0001 #11 · 0002 #12 · 0003 #13 · 0004 #14 · 0005 #15 · 0006 #16 · 0007 #17 · 0008 #18 · 0009 #19 · 0010 #20 · 0011 #21 · 0012 #22 · 0013 #23 · 0014 #24 · 0015 #25 · 0016 #26 |
+| M1–M3 (Database / Backend / Auth) | none — completed before issue mapping existed; git evidence: PRs #1–#6 |
+| M4: Product & Category Management | #7 (adopted as-is) · #27 (category CRUD) · #28 (product CRUD + SKU uniqueness) · #29 (search & filtering) |
+| M5–M11 | created at each milestone's own GitHub sync step, when that milestone starts |
 
-### Milestone 4: Product & Category Management
-- **Issue #11**: Implement Category repository, service, and handlers (`GET`, `POST`, `PUT`, `DELETE /api/v1/categories`).
-- **Issue #12**: Implement Product repository, service, and handlers (`GET`, `POST`, `PUT`, `DELETE /api/v1/products`) with SKU uniqueness checks.
-- **Issue #13**: Add product search by name/SKU and filtering by category.
+**Docs-only batching note (M0 deviation):** M0's docs-only work ran on three purpose-named branches (`docs/m0-adrs-retro`, `docs/m0-adrs-forward`, `docs/m0-setup`) with one commit per ADR, instead of one branch per issue. One-branch-per-issue (§1) resumes at M4.
 
-### Milestone 5: Inventory Control & Low Stock Tracking
-- **Issue #14**: Implement Inventory repository and stock adjustment service.
-- **Issue #15**: Build low-stock detection query and endpoint (`GET /api/v1/inventory/low-stock`).
-- **Issue #16**: Implement manual stock adjustment endpoint (`PATCH /api/v1/inventory/:id/adjust`) with role checks and audit logging.
+**M5–M11 note:** M5–M11 work-item issues are not yet on GitHub; each is created at its milestone's own GitHub sync step when the milestone starts. This is a deliberate deviation from "all issues exist from day one", recorded here rather than silently.
 
-### Milestone 6: Supplier & Purchase Order Management
-- **Issue #17**: Implement Supplier repository, service, and CRUD endpoints.
-- **Issue #18**: Implement Purchase order creation service with line items and cost totals.
-- **Issue #19**: Build purchase receiving transaction workflow (incrementing inventory atomically and updating status to `received`).
+### Work items per milestone (descriptive; issue numbers assigned at sync time)
 
-### Milestone 7: Customer & Sales Order Management
-- **Issue #20**: Implement Customer repository, service, and CRUD endpoints.
-- **Issue #21**: Implement Sale creation service with server-side price recalculation and stock availability validation.
-- **Issue #22**: Build sale completion transaction workflow (decrementing inventory atomically and persisting sale records).
-- **Issue #23**: Implement sale refund and cancellation workflow.
+**M4: Product & Category Management**
+- Category repository, service, CRUD endpoints (`GET`/`POST`/`PUT`/`DELETE /api/v1/categories`)
+- Product repository, service, CRUD endpoints with SKU uniqueness checks
+- Product search by name/SKU; filtering by category
 
-### Milestone 8: API Documentation & Developer Experience
-- **Issue #24**: Add Swaggo annotations across all `/api/v1` handlers and generate OpenAPI specifications in `backend/docs`.
-- **Issue #25**: Wire Swagger UI endpoint (`/swagger/index.html`) in development mode and add Makefile target `make swagger`.
+**M5: Inventory Control & Low Stock Tracking**
+- Inventory repository + stock adjustment service
+- Low-stock detection query and endpoint
+- Manual stock adjustment endpoint with role checks and audit logging
 
-### Milestone 9: Frontend Architecture & User Interfaces
-- **Issue #26**: Set up Vite React application with Tailwind CSS, TanStack Router, and TanStack Query.
-- **Issue #27**: Implement authentication flow, login screen, and Zustand session store (`useAuthStore`).
-- **Issue #28**: Build main application layout with navigation sidebar, header, and role-based route guards.
-- **Issue #29**: Build Product and Category catalog pages with search, filtering, and modal forms.
-- **Issue #30**: Build Inventory monitoring table with low-stock badges and quick adjustment dialog.
-- **Issue #31**: Build Point of Sale (POS) checkout interface with instant stock validation.
-- **Issue #32**: Build Purchase order creation and receiving interface.
-- **Issue #33**: Build Dashboard overview with KPI summary cards and sales velocity charts.
+**M6: Supplier & Purchase Order Management**
+- Supplier repository, service, CRUD endpoints
+- Purchase order creation with line items and cost totals
+- Receiving workflow: atomic inventory increment + status → `received`
 
-### Milestone 10: Production Readiness & Quality Assurance
-- **Issue #34**: Write end-to-end integration test suite against PostgreSQL test database.
-- **Issue #35**: Set up GitHub Actions CI pipeline running Go tests, linting, Swagger validation, and frontend build.
-- **Issue #36**: Create multi-stage production Dockerfile and Docker Compose deployment configuration.
+**M7: Customer & Sales Order Management**
+- Customer repository, service, CRUD endpoints
+- Sale creation with server-side price recalculation and stock validation
+- Sale completion transaction (atomic inventory decrement)
+- Refund / cancellation workflow
 
-### Milestone 11: Technology Learning Track
-- **Issue #37**: Step A - Integrate Redis caching for product catalog and rate-limiting middleware.
-- **Issue #38**: Step B - Implement Kafka event producer for sales/inventory domain events and build audit consumer.
-- **Issue #39**: Step C - Integrate Sentry error tracking with PII sanitization.
-- **Issue #40**: Step D - Integrate PostHog product analytics in frontend.
-- **Issue #41**: Step E - Stand up Metabase BI container connected to PostgreSQL read replica.
-- **Issue #42**: Step F - Author AWS deployment manifests (RDS, ECS, Secrets Manager).
+**M8: API Documentation & Developer Experience**
+- Swaggo annotations across `/api/v1` handlers; generated OpenAPI in `backend/docs`
+- Swagger UI in development; `make swagger` target
+
+**M9: Frontend Architecture & User Interfaces**
+- Vite + React + Tailwind + TanStack Router/Query setup
+- Authentication flow + Zustand session store
+- App layout, navigation, role-based route guards
+- Catalog, inventory, POS, purchases, dashboard screens
+
+**M10: Production Readiness & Quality Assurance**
+- End-to-end integration test suite against a PostgreSQL test database
+- CI pipeline: Go tests, lint, Swagger validation, frontend build
+- Multi-stage Dockerfile + Docker Compose deployment
+
+**M11: Technology Learning Track**
+- Step A Redis · B events · C Sentry · D PostHog · E BI · F AWS
+- Step G Python analytics worker — gated: starts only when ADR-0012 and ADR-0013 are accepted (ADR-0014 is its first work item; see `docs/Roadmap.md`)
+
+---
+
+## 6. ADR Citation Rule
+
+A PR that changes behavior governed by an ADR includes an `ADR: NNNN` line in its description. If the PR contradicts an ADR, it must supersede it: open a new ADR (`proposed`), and the superseding PR flips the old ADR's status to `superseded by NNNN` and updates `docs/adr/README.md`, per the lifecycle in that file.
+
+**Gate items:** every milestone or Learning Track step named in a forward ADR's `Ratify at` field contains a work item "ratify or withdraw ADR-NNNN". The Roadmap lists each gate explicitly.
+
+**Overdue rule:** a forward ADR whose `Review by` milestone is closed and whose status is still `proposed` is marked **OVERDUE** in the `docs/adr/README.md` index and must be resolved by the next milestone's plan.
