@@ -1,157 +1,99 @@
 # Roadmap
 
-This file tracks what gets built, in what order. It's split into **Core Build** (the application itself) and **Technology Learning Track** (additional tools layered on once the core is solid, picked up one at a time). Items marked **(manual setup required)** need an account, subscription, or cloud console step from you before an agent can wire up the corresponding code — see `README.md` → "External Services & Manual Setup" for details on those.
-
-Rule for every phase: don't start the next one until the current phase compiles, migrates, and has passing tests where applicable.
+Git is the source of truth; GitHub milestones and the Projects kanban board are views of it, mirrored per `WORKFLOW.md` §5–§6.
 
 ---
 
-## Core Build
+## M0: ADRs & Active GitHub Project [active]
 
-### Phase 1: Database
-- [x] PostgreSQL setup
-- [x] Migration system (`golang-migrate`)
-- [x] Users migration
-- [x] Categories migration
-- [x] Suppliers migration
-- [x] Customers migration
-- [x] Products migration
-- [x] Inventory migration
-- [x] Purchases migration
-- [x] Purchase items migration
-- [x] Sales migration
-- [x] Sale items migration
-- [x] Database indexes
-- [x] Foreign keys
-- [x] Database constraints
-- [ ] Seed data
+Record why the system is shaped the way it is (retroactive ADRs) and pre-place the decisions that future milestones will have to make (forward ADRs), plus the active GitHub project structure (milestones + kanban + issues).
 
-### Phase 2: Backend Foundation
-- [x] Configuration loading (env vars)
-- [x] PostgreSQL connection
-- [x] GORM setup
-- [x] Gin server + router setup
-- [x] Route groups (`/api/v1/...`)
-- [x] Error handling middleware
-- [x] Request validation (Gin binding)
-- [x] Response formatting (`data` / `error` envelope)
-- [x] Structured logger setup (`zerolog`, console output in dev / JSON in prod)
-- [x] Request-logging middleware (method, path, status, latency, request ID)
-- [x] Panic-recovery middleware that logs at `error` level instead of crashing silently
-- [x] Middleware (CORS, etc.)
+Setup issues:
+- S1 (#8): Roadmap rewrite + `WORKFLOW.md` mapping and ADR citation rule
+- S2 (#9): ADR template, README index and lifecycle, `check.sh`
+- S3 (#10): GitHub milestones + project board + M4 issue sync
 
-### Phase 3: Authentication
-- [x] User repository
-- [x] Password hashing (bcrypt/Argon2)
-- [x] Login endpoint
-- [x] JWT authentication
-- [x] Authentication middleware
-- [x] Role-based authorization middleware
-- [x] User management endpoints
+ADR records (one issue each, #11–#26):
 
-### Phase 4: Product Management
-- [ ] Category repository / service / handlers
-- [ ] Product repository / service / handlers
-- [ ] Product search
-- [ ] Product filtering by category
-
-### Phase 5: Inventory
-- [ ] Inventory repository
-- [ ] Stock service
-- [ ] Low-stock detection
-- [ ] Inventory transaction handling
-- [ ] Inventory history
-
-### Phase 6: Purchases
-- [ ] Supplier management
-- [ ] Purchase repository / service / handlers
-- [ ] Purchase items
-- [ ] Purchase transactions
-- [ ] Receiving workflow
-
-### Phase 7: Sales
-- [ ] Customer management
-- [ ] Sale repository / service / handlers
-- [ ] Sale items
-- [ ] Stock validation
-- [ ] Sale transactions
-- [ ] Refund workflow (design rules explicitly before implementing)
-
-### Phase 8: API Documentation
-- [ ] Swagger/OpenAPI annotations on all endpoints
-- [ ] Generated spec served at `/swagger/index.html` in development
-
-### Phase 9: Frontend
-- [ ] React + Vite setup
-- [ ] TanStack Router setup
-- [ ] TanStack Query setup (API data fetching/caching)
-- [ ] Zustand store(s) for global client state (auth/session, UI state)
-- [ ] Authentication flow
-- [ ] Dashboard
-- [ ] Products
-- [ ] Categories
-- [ ] Inventory
-- [ ] Suppliers
-- [ ] Customers
-- [ ] Purchases
-- [ ] Sales
-- [ ] Reports
-- [ ] User management
-
-### Phase 10: Production Readiness
-- [ ] Automated tests (Testify) across model/repository/service/handler layers
-- [ ] Integration tests against a real test database
-- [ ] GitHub Actions CI
-- [ ] Docker Compose for full local stack
-- [ ] Production Docker image
-- [ ] Health check endpoint
-- [ ] Database backups strategy
-- [ ] Deployment
-- [ ] Monitoring
+| ADR | Title | Status |
+|---|---|---|
+| 0001 | Go + Gin + GORM backend | accepted (retroactive) |
+| 0002 | PostgreSQL as sole data store | accepted (retroactive) |
+| 0003 | Single-tenant data model | accepted (retroactive) |
+| 0004 | Money as int64 minor units | accepted (retroactive) |
+| 0005 | Zero-negative stock | accepted (retroactive) |
+| 0006 | Domain packages, acyclic DAG | accepted (retroactive) |
+| 0007 | Handler/Service/Repository layering | accepted (retroactive) |
+| 0008 | golang-migrate SQL only | accepted (retroactive) |
+| 0009 | Stateless JWT + RBAC | accepted (retroactive) |
+| 0010 | TanStack Query vs Zustand | accepted (retroactive) |
+| 0011 | v2 deferrals index | accepted (retroactive) |
+| 0012 | Data topology (single-Postgres mechanism) | proposed |
+| 0013 | Event transport (Redis Streams vs Kafka) | proposed |
+| 0014 | Python analytics worker | proposed |
+| 0015 | POS boundary | proposed |
+| 0016 | Read-replica timing | proposed |
 
 ---
 
-## Technology Learning Track
+## M1–M3: done
 
-Picked up **one at a time**, after Phase 10 is reasonably stable, in roughly this order. Each should land as its own scoped feature branch with a short write-up of why it was added and what it replaced or improved.
+- **M1: Database Foundation & Schema Setup** — done. Git evidence: PRs #1–#3 (old Roadmap phases 1–2: migrations `000001`–`000011`, GORM/migrate pipeline).
+- **M2: Backend Architecture & Core Middleware** — done. Git evidence: PRs #3–#5 (router, response envelope, zerolog, middleware).
+- **M3: Authentication & User Management** — done. Git evidence: PR #6 (bcrypt + JWT auth, user CRUD, `RequireRole`).
 
-### Step A: Redis
-- [ ] Add Redis via Docker Compose for local dev
-- [ ] Cache layer for read-heavy lookups (e.g. product/category lookups)
-- [ ] Rate limiting middleware backed by Redis
-- [ ] (Optional) JWT/session blacklist on logout
+Milestones M1–M3 are closed on GitHub; git history is the record.
 
-### Step B: Kafka
-- [ ] Add Kafka via Docker Compose for local dev
-- [ ] Producer: emit events on sale completion / inventory changes
-- [ ] Consumer: build a simple audit-log service off the event stream
-- [ ] Document the chosen delivery/consistency guarantees
+---
 
-### Step C: Sentry **(manual setup required)**
-- [ ] Backend error tracking integration
-- [ ] Frontend error tracking integration
-- [ ] Verify errors surface with useful context (no leaked secrets/PII)
+## M4: Product & Category Management
 
-### Step D: PostHog **(manual setup required)**
-- [ ] Frontend analytics integration
-- [ ] Track key product events (login, sale created, purchase received)
-- [ ] Confirm no sensitive customer/financial data is sent as event properties
+- **Learning objective:** split CRUD endpoints from query endpoints — search/filter is a service concern, not a handler filter.
+- Work items (GitHub issues): adopted #7 "Product management" + #27 (category repository/service/CRUD), #28 (product repository/service/CRUD with SKU uniqueness), #29 (product search by name/SKU, filtering by category).
+- Rule reminder: one branch per issue resumes here (docs-only batching was an M0 deviation — see `WORKFLOW.md` §5).
 
-### Step E: Business Intelligence
-- [ ] Stand up a BI tool (e.g. Metabase) via Docker for local exploration
-- [ ] Connect it (read-only) to the PostgreSQL database
-- [ ] Build 2–3 real reports from the Reports feature data (sales trends, low stock, profit)
+## M5: Inventory Control & Low Stock
 
-### Step F: AWS **(manual setup required)**
-- [ ] Decide on target services (e.g. RDS for Postgres, S3 for backups/assets, ECS/EC2 for hosting)
-- [ ] Infrastructure-as-code or documented manual setup steps
-- [ ] Deploy a working environment end-to-end
-- [ ] Wire up secrets via AWS-native secrets management rather than committed env files
+- **Learning objective:** invariants live where they can't be bypassed — DB `CHECK (quantity >= 0)` + service rule (per ADR-0005), enforced in one atomic transaction.
+
+## M6: Supplier & Purchase Orders
+
+- **Learning objective:** state-machine transitions are idempotent — `pending → received` happens exactly once, even on retried receives.
+
+## M7: Customer & Sales
+
+- **Learning objective:** multi-record writes in one transaction; prices recomputed server-side (ADR-0004), stock validated atomically (ADR-0005).
+- **Gate:** ratify or withdraw ADR-0015 (POS boundary) at M7 start.
+
+## M8: API Documentation & DX
+
+- **Learning objective:** the API contract is a generated document, CI-checked — Swaggo annotations + `swag init` in the pipeline, not hand-maintained prose.
+
+## M9: Frontend
+
+- **Learning objective:** client state (Zustand) vs server state (TanStack Query) — ADR-0010; no server data in UI stores.
+
+## M10: Production Readiness & QA
+
+- **Learning objective:** production-readiness beyond "it compiles" — test pyramid, CI, Docker, monitoring.
+- **Gate:** ratify or withdraw ADR-0016 (read replica) at M10.
+
+## M11: Technology Learning Track
+
+Pick up one at a time after M10 is reasonably stable:
+
+- **Step A:** Redis (caching / rate limiting; see ADR-0011 for the revisit trigger).
+- **Step B:** events (gate: ratify or withdraw ADR-0013).
+- **Step C:** Sentry.
+- **Step D:** PostHog.
+- **Step E:** BI (gate: ratify or withdraw ADR-0012).
+- **Step F:** AWS.
+- **Step G:** Python analytics worker [PROPOSED] — starts only when ADR-0012 and ADR-0013 are accepted; ADR-0014 is its first work item; no Python code before that decision.
 
 ---
 
 ## Notes
 
-- Order within the Technology Learning Track is a suggestion, not a hard rule — reorder if a specific job-relevant tool becomes a priority.
-- Don't introduce a Learning Track technology mid-way through a Core Build phase; finish the feature first.
-- Every new technology should be wrapped behind the existing architecture (a cache client sits behind a repository/service, not called ad hoc from a handler) — see `AGENTS.md` for the layering rules.
+- Every forward ADR's `Ratify at` milestone carries a "ratify or withdraw" gate item above; overdue ADRs are flagged in `docs/adr/README.md` per its overdue rule.
+- Don't introduce a Learning Track technology mid-way through a build milestone; finish the feature first.
+- Every new technology wraps behind the existing architecture (a cache client sits behind a repository/service, not called ad hoc from a handler) — see `AGENTS.md`.
