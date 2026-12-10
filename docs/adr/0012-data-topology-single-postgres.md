@@ -15,7 +15,6 @@
 Stay on single Postgres: materialized views for frequent report aggregates + monthly range partitioning of `sales`/`sale_items`; a separate engine is the last resort, gated by an agreed latency budget measured at ratification.
 
 ## Alternatives considered
-
 - **ClickHouse/Arctic/etc. for analytics now** — rejected: operational cost without measured need.
 - **Report directly on OLTP tables** — rejected: peak contention exactly the problem this solves.
 
@@ -25,10 +24,6 @@ Stay on single Postgres: materialized views for frequent report aggregates + mon
 - **Negative:** Materialized view refresh lag; partitioning requires careful maintenance.
 
 **This is the wrong call when:** report queries measurably degrade transactional latency, or data volume makes monthly partitions insufficient.
-
-## Implementation state
-
-N/A — proposed. Implementation will bind to M5/M7 for transactional writes and M10 for the BI step.
 
 ## Related ADRs
 

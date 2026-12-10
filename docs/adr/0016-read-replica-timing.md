@@ -15,20 +15,15 @@ Peak-hour report load on the OLTP node. A read replica offloads reads, but costs
 No read replica until measurement proves it necessary: monitor report query latency; if it measurably degrades transactional latency, add a read replica at that point. Prefer MV/aggregation tables first (covered by 0012).
 
 ## Alternatives considered
-
 - **Replica now** — cost without measured need.
 - **Never add a replica** — allows peak contention to continue; the problem this solves.
 
 ## Consequences
 
-- **Deferred:** Cheaper v1; reports stay on primary until they become a problem.
-- **Early:** More operational cost; adds replication lag considerations for read consistency.
+- **Deferred:** cheaper v1; reports stay on primary until they become a problem.
+- **Early:** more operational cost; adds replication-lag considerations for read consistency.
 
 **This is the wrong call when:** report queries measurably degrade transactional latency — add a read replica with a configured lag budget.
-
-## Implementation state
-
-N/A — proposed. Implementation will bind to M10 (Production Readiness) and the BI step (E).
 
 ## Related ADRs
 
